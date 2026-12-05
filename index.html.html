@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>銀髮生活智慧王 — AI 生活情境挑戰</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans TC for crisp, legible Traditional Chinese -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* 長照適老化設計樣式規範與手機優先流體字級 */
+        :root {
+            --font-scale: 1;
+        }
+        html.font-xlarge {
+            --font-scale: 1.15;
+        }
+
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #FAF8F5; /* 護眼米白底色，減少眩光 */
+            color: #222222; /* 高對比深炭灰文字 */
+            min-height: 100dvh;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        /* 流體字級工具類別，兼顧手機窄螢幕 (360px+) 與平板/電腦大螢幕 */
+        .fluid-title {
+            font-size: calc(clamp(1.35rem, 4.8vw, 2rem) * var(--font-scale));
+            line-height: 1.25;
+        }
+        .fluid-subtitle {
+            font-size: calc(clamp(0.95rem, 3.4vw, 1.15rem) * var(--font-scale));
+            line-height: 1.35;
+        }
+        .fluid-h2 {
+            font-size: calc(clamp(1.4rem, 5.2vw, 2.25rem) * var(--font-scale));
+            line-height: 1.35;
+        }
+        .fluid-h3 {
+            font-size: calc(clamp(1.25rem, 4.5vw, 1.85rem) * var(--font-scale));
+            line-height: 1.3;
+        }
+        .fluid-body {
+            font-size: calc(clamp(1.1rem, 4vw, 1.45rem) * var(--font-scale));
+            line-height: 1.5;
+        }
+        .fluid-option {
+            font-size: calc(clamp(1.2rem, 4.4vw, 1.75rem) * var(--font-scale));
+            line-height: 1.35;
+        }
+        .fluid-btn {
+            font-size: calc(clamp(1.05rem, 3.8vw, 1.35rem) * var(--font-scale));
+            line-height: 1.25;
+        }
+
+        /* 超大觸控按鈕與立體微浮起效果，方便手機單手操作與防手抖誤觸 */
+        .senior-btn {
+            min-height: 58px;
+            touch-action: manipulation;
+            transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.2s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.16);
+        }
+        .senior-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.16);
+        }
+
+        /* 語音朗讀進行中的動態脈衝效果 */
+        @keyframes speakerPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.22); }
+        }
+        .speaking-pulse {
+            animation: speakerPulse 0.9s infinite ease-in-out;
+        }
+
+        /* 柔和進場動畫 */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.96) translateY(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* 手機底部安全區域留白 */
+        .safe-bottom-bar {
+            padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+        }
+
+        /* 簡易彩帶飄落效果 */
+        .confetti-piece {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            border-radius: 4px;
+            pointer-events: none;
+            z-index: 60;
+            animation: fall 2.4s linear forwards;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between">
+
+    <!-- 頂部精簡導覽列：手機版不擁擠，提供「字體大小切換」與「自動念題開關」 -->
+    <header class="w-full bg-[#EFE9DC] border-b-4 border-[#D6CCB8] px-3 py-2.5 sm:px-6 sm:py-3.5 shadow-sm sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <!-- 標題區 -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-3xl sm:text-5xl shrink-0" role="img" aria-label="智慧皇冠">👑</span>
+                    <div>
+                        <h1 class="fluid-title font-black text-[#222222] tracking-wide">
+                            銀髮生活智慧王
+                        </h1>
+                        <p class="fluid-subtitle font-bold text-[#52525B]">AI 陪您動動腦・手機也能輕鬆玩</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 功能切換按鈕群（大觸控目標，手機自動並排不溢出） -->
+            <div class="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+                <!-- 字體大小快速切換鈕 -->
+                <button id="toggleFontBtn" onclick="toggleFontSize()" 
+                    class="senior-btn flex items-center justify-center gap-1.5 bg-white border-3 sm:border-4 border-[#0F766E] text-[#115E59] px-3 py-2 rounded-2xl fluid-btn font-black hover:bg-teal-50"
+                    aria-label="切換字體大小">
+                    <span class="text-xl sm:text-2xl">🔍</span>
+                    <span id="fontSizeLabel">字體：大</span>
+                </button>
+
+                <!-- 自動語音朗讀切換鈕 -->
+                <button id="toggleAutoTtsBtn" onclick="toggleAutoTTS()" 
+                    class="senior-btn flex items-center justify-center gap-1.5 bg-white border-3 sm:border-4 border-[#1D4ED8] text-[#1E3A8A] px-3 py-2 rounded-2xl fluid-btn font-black hover:bg-blue-50"
+                    aria-label="切換自動念題目功能">
+                    <span id="autoTtsIcon" class="text-xl sm:text-2xl">🔊</span>
+                    <span id="autoTtsLabel">念題：開</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區塊（預留底部拇指操作區空間，避免遮擋） -->
+    <main id="mainContainer" class="flex-grow w-full max-w-5xl mx-auto px-3.5 py-4 sm:px-6 sm:py-7 flex flex-col justify-center">
+
+        <!-- ==================== 畫面 1：主畫面（手機單欄、平板雙欄） ==================== -->
+        <section id="homeScreen" class="animate-pop space-y-4 sm:space-y-6">
+            <div class="bg-white border-4 border-[#E2D9C8] rounded-3xl p-5 sm:p-7 text-center shadow-sm">
+                <div class="text-4xl sm:text-6xl mb-2">🌻👵👴🌻</div>
+                <h2 class="fluid-h2 font-black text-[#222222] mb-2">
+                    早安！今天想玩哪一種生活情境呢？
+                </h2>
+                <p class="fluid-body font-bold text-[#4B5563]">
+                    沒有時間限制，慢慢想、用手指輕鬆點，答錯也有 AI 貼心提示喔！
+                </p>
+            </div>
+
+            <!-- 四大主題大按鈕網格：手機單欄直排，平板以上雙欄 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5">
+                <!-- 主題 1：菜市場採買趣 -->
+                <button onclick="startGame('market')" 
+                    class="senior-btn bg-[#FFF8EB] hover:bg-[#FFEFD1] border-4 border-[#D97706] rounded-3xl p-4 sm:p-6 text-left flex items-center gap-4">
+                    <div class="text-5xl sm:text-6xl bg-white p-3 sm:p-4 rounded-2xl border-2 border-[#F59E0B] shrink-0">🥬</div>
+                    <div class="min-w-0">
+                        <div class="inline-block bg-[#D97706] text-white text-sm sm:text-base font-bold px-3 py-0.5 rounded-full mb-1.5">
+                            買菜與煮飯
+                        </div>
+                        <h3 class="fluid-h3 font-black text-[#78350F] mb-0.5">菜市場採買趣</h3>
+                        <p class="fluid-subtitle font-bold text-[#92400E]">挑選新鮮食材、準備拿手好菜</p>
+                    </div>
+                </button>
+
+                <!-- 主題 2：居家安全小偵探 -->
+                <button onclick="startGame('safety')" 
+                    class="senior-btn bg-[#EFF6FF] hover:bg-[#DBEAFE] border-4 border-[#2563EB] rounded-3xl p-4 sm:p-6 text-left flex items-center gap-4">
+                    <div class="text-5xl sm:text-6xl bg-white p-3 sm:p-4 rounded-2xl border-2 border-[#3B82F6] shrink-0">🏠</div>
+                    <div class="min-w-0">
+                        <div class="inline-block bg-[#2563EB] text-white text-sm sm:text-base font-bold px-3 py-0.5 rounded-full mb-1.5">
+                            健康與平安
+                        </div>
+                        <h3 class="fluid-h3 font-black text-[#1E3A8A] mb-0.5">居家安全小偵探</h3>
+                        <p class="fluid-subtitle font-bold text-[#1E40AF]">注意生活小細節、守護居家平安</p>
+                    </div>
+                </button>
+
+                <!-- 主題 3：人情往來與節慶 -->
+                <button onclick="startGame('social')" 
+                    class="senior-btn bg-[#FDF2F8] hover:bg-[#FCE7F3] border-4 border-[#DB2777] rounded-3xl p-4 sm:p-6 text-left flex items-center gap-4">
+                    <div class="text-5xl sm:text-6xl bg-white p-3 sm:p-4 rounded-2xl border-2 border-[#EC4899] shrink-0">🍵</div>
+                    <div class="min-w-0">
+                        <div class="inline-block bg-[#DB2777] text-white text-sm sm:text-base font-bold px-3 py-0.5 rounded-full mb-1.5">
+                            鄰里與節日
+                        </div>
+                        <h3 class="fluid-h3 font-black text-[#831843] mb-0.5">人情往來與節慶</h3>
+                        <p class="fluid-subtitle font-bold text-[#9D174D]">親切敦親睦鄰、傳統節慶習俗</p>
+                    </div>
+                </button>
+
+                <!-- 主題 4：綜合隨機挑戰 -->
+                <button onclick="startGame('mixed')" 
+                    class="senior-btn bg-[#F0FDF4] hover:bg-[#DCFCE7] border-4 border-[#16A34A] rounded-3xl p-4 sm:p-6 text-left flex items-center gap-4">
+                    <div class="text-5xl sm:text-6xl bg-white p-3 sm:p-4 rounded-2xl border-2 border-[#22C55E] shrink-0">🎲</div>
+                    <div class="min-w-0">
+                        <div class="inline-block bg-[#16A34A] text-white text-sm sm:text-base font-bold px-3 py-0.5 rounded-full mb-1.5">
+                            什麼都有趣
+                        </div>
+                        <h3 class="fluid-h3 font-black text-[#14532D] mb-0.5">綜合生活大挑戰</h3>
+                        <p class="fluid-subtitle font-bold text-[#166534]">混合各類生活題目，好玩又豐富</p>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 畫面 2：遊戲答題畫面（手機拇指區優化） ==================== -->
+        <section id="gameScreen" class="hidden animate-pop space-y-4 sm:space-y-5 pb-28 sm:pb-6">
+            
+            <!-- 精簡狀態列：主題名稱、題數進度、累積星星 -->
+            <div class="flex flex-wrap items-center justify-between gap-2.5 bg-white border-4 border-[#E2D9C8] rounded-3xl px-4 py-3 shadow-sm">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span id="currentThemeBadge" class="bg-[#D97706] text-white text-base sm:text-lg font-black px-3.5 py-1 rounded-2xl">
+                        菜市場採買趣
+                    </span>
+                    <span id="questionCounter" class="text-lg sm:text-xl font-black text-[#222222]">
+                        第 1 / 3 題
+                    </span>
+                </div>
+
+                <!-- 累積星星顯示（只加不扣） -->
+                <div class="flex items-center gap-1.5 bg-[#FEF3C7] border-2 border-[#F59E0B] px-3.5 py-1 rounded-2xl">
+                    <span class="text-xl sm:text-2xl">⭐</span>
+                    <span id="starCountText" class="text-lg sm:text-xl font-black text-[#92400E]">0 顆星</span>
+                </div>
+            </div>
+
+            <!-- 情境題目卡片 -->
+            <div class="bg-white border-4 border-[#CBD5E1] rounded-3xl p-4 sm:p-7 shadow-sm">
+                <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                    <!-- 情境大圖示 -->
+                    <div id="scenarioEmoji" class="text-6xl sm:text-8xl bg-[#FAF8F5] border-4 border-[#E2D9C8] rounded-3xl p-4 sm:p-5 shrink-0 shadow-inner">
+                        🍲
+                    </div>
+                    <!-- 情境敘述文字 -->
+                    <div class="text-center sm:text-left space-y-1.5">
+                        <p id="scenarioContext" class="fluid-body font-bold text-[#4B5563]">
+                            今天晚上天氣涼涼的，想煮一鍋熱騰騰的「玉米排骨湯」。
+                        </p>
+                        <h2 id="scenarioQuestion" class="fluid-h2 font-black text-[#222222]">
+                            請問除了排骨之外，還需要買哪一樣食材呢？
+                        </h2>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 三個超大選項按鈕（間距充足防誤觸） -->
+            <div id="optionsContainer" class="grid grid-cols-1 gap-3.5 sm:gap-4">
+                <!-- 選項由 JS 動態填入 -->
+            </div>
+
+            <!-- AI 溫馨回饋與漸進式提示區（答題後顯示） -->
+            <div id="feedbackCard" class="hidden animate-pop rounded-3xl p-5 sm:p-6 border-4 shadow-md">
+                <div class="flex items-start gap-3.5">
+                    <div id="feedbackEmoji" class="text-4xl sm:text-5xl shrink-0">🌟</div>
+                    <div class="space-y-1">
+                        <h3 id="feedbackTitle" class="fluid-h3 font-black">
+                            答對了！真有生活智慧！
+                        </h3>
+                        <p id="feedbackMessage" class="fluid-body font-bold">
+                            黃澄澄的甜玉米跟排骨一起熬湯最鮮甜了，營養又好喝！
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 桌面/平板版次要操作列（手機版改由下方固定拇指操作列提供） -->
+            <div class="hidden sm:flex items-center justify-between gap-4 pt-2">
+                <button onclick="goHome()" 
+                    class="senior-btn flex items-center gap-2 bg-[#4A5568] hover:bg-gray-700 border-4 border-[#2D3748] text-white px-5 py-3 rounded-2xl fluid-btn font-black">
+                    <span>🏠</span>
+                    <span>換主題</span>
+                </button>
+
+                <div class="flex items-center gap-3">
+                    <button onclick="speakCurrentQuestion()" 
+                        class="senior-btn flex items-center gap-2 bg-[#2563EB] hover:bg-[#1D4ED8] border-4 border-[#1E40AF] text-white px-5 py-3 rounded-2xl fluid-btn font-black">
+                        <span class="speaker-icon text-2xl">🔊</span>
+                        <span>念題目給我聽</span>
+                    </button>
+
+                    <button id="aiGenerateBtnDesktop" onclick="generateNewAiQuestion()" 
+                        class="senior-btn flex items-center gap-2 bg-[#7C3AED] hover:bg-[#6D28D9] border-4 border-[#5B21B6] text-white px-5 py-3 rounded-2xl fluid-btn font-black">
+                        <span class="text-2xl">✨</span>
+                        <span class="ai-gen-label">請 AI 出新題</span>
+                    </button>
+
+                    <button id="nextQuestionBtnDesktop" onclick="handleNextStep()" 
+                        class="hidden senior-btn bg-[#16A34A] hover:bg-[#15803D] border-4 border-[#14532D] text-white px-7 py-3 rounded-2xl fluid-btn font-black flex items-center gap-2">
+                        <span class="next-btn-label">➡️ 下一題</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 畫面 3：過關獎狀畫面 ==================== -->
+        <section id="summaryScreen" class="hidden animate-pop">
+            <div class="bg-white border-4 sm:border-8 border-[#F59E0B] rounded-3xl p-5 sm:p-9 text-center shadow-lg space-y-5 relative overflow-hidden">
+                <div class="text-5xl sm:text-7xl">🏆🎉👑</div>
+                
+                <div class="space-y-1.5">
+                    <span class="inline-block bg-[#FEF3C7] text-[#B45309] border-2 border-[#F59E0B] px-4 py-1 rounded-full fluid-subtitle font-black">
+                        銀髮生活智慧王・榮譽表揚
+                    </span>
+                    <h2 class="fluid-h2 font-black text-[#222222] pt-1">
+                        太厲害了！完成挑戰！
+                    </h2>
+                </div>
+
+                <!-- 獲得星星展示 -->
+                <div class="bg-[#FAF8F5] border-4 border-[#E2D9C8] rounded-3xl p-4 sm:p-6 max-w-xl mx-auto">
+                    <p class="fluid-subtitle font-bold text-[#4B5563] mb-1">本次累積獲得智慧之星</p>
+                    <div id="finalStarsDisplay" class="text-3xl sm:text-5xl font-black text-[#D97706] my-2">
+                        ⭐⭐⭐
+                    </div>
+                    <p id="summaryPraiseText" class="fluid-body font-bold text-[#222222] mt-2">
+                        您的生活經驗非常豐富，每一個選擇都充滿智慧與溫暖，真是大家的好榜樣！
+                    </p>
+                </div>
+
+                <!-- 繼續遊玩大按鈕（手機滿版堆疊，單手好按） -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5 sm:gap-5 pt-1">
+                    <button id="aiContinueRoundBtn" onclick="continueWithAiRound()" 
+                        class="senior-btn w-full sm:w-auto bg-[#7C3AED] hover:bg-[#6D28D9] border-4 border-[#5B21B6] text-white px-6 py-4 rounded-3xl fluid-option font-black flex items-center justify-center gap-2.5">
+                        <span>✨</span>
+                        <span id="aiContinueText">請 AI 再出 3 題新挑戰</span>
+                    </button>
+
+                    <button onclick="goHome()" 
+                        class="senior-btn w-full sm:w-auto bg-[#2563EB] hover:bg-[#1D4ED8] border-4 border-[#1E40AF] text-white px-6 py-4 rounded-3xl fluid-option font-black flex items-center justify-center gap-2.5">
+                        <span>🏠</span>
+                        <span>回主畫面選別的主題</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 手機版固定底部「拇指黃金操作列」（遊戲進行中顯示，單手握持即可輕鬆點擊） -->
+    <nav id="mobileBottomBar" class="hidden sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#EFE9DC]/95 backdrop-blur-md border-t-4 border-[#D6CCB8] px-3 pt-2.5 safe-bottom-bar shadow-[0_-6px_16px_rgba(0,0,0,0.08)]">
+        <!-- 答對時優先顯示超醒目「下一題」大按鈕 -->
+        <div id="mobileNextRow" class="hidden mb-2">
+            <button onclick="handleNextStep()" 
+                class="senior-btn w-full bg-[#16A34A] active:bg-[#15803D] border-4 border-[#14532D] text-white py-3.5 px-4 rounded-2xl fluid-option font-black flex items-center justify-center gap-2">
+                <span class="next-btn-label">➡️ 下一題</span>
+            </button>
+        </div>
+
+        <!-- 常駐三顆拇指熱區按鈕：換主題、念題目、AI 出新題 -->
+        <div class="grid grid-cols-3 gap-2">
+            <button onclick="goHome()" 
+                class="senior-btn flex flex-col items-center justify-center bg-[#4A5568] border-3 border-[#2D3748] text-white py-2 px-1 rounded-2xl font-black">
+                <span class="text-xl leading-none mb-1">🏠</span>
+                <span class="text-base leading-none">換主題</span>
+            </button>
+
+            <button onclick="speakCurrentQuestion()" 
+                class="senior-btn flex flex-col items-center justify-center bg-[#2563EB] border-3 border-[#1E40AF] text-white py-2 px-1 rounded-2xl font-black">
+                <span class="speaker-icon text-xl leading-none mb-1">🔊</span>
+                <span class="text-base leading-none">念題目</span>
+            </button>
+
+            <button id="aiGenerateBtnMobile" onclick="generateNewAiQuestion()" 
+                class="senior-btn flex flex-col items-center justify-center bg-[#7C3AED] border-3 border-[#5B21B6] text-white py-2 px-1 rounded-2xl font-black">
+                <span class="text-xl leading-none mb-1">✨</span>
+                <span class="ai-gen-label text-base leading-none">AI 出新題</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 底部溫馨提示（主畫面與獎狀畫面顯示） -->
+    <footer id="pageFooter" class="w-full text-center py-3.5 px-4 fluid-subtitle font-bold text-[#6B7280]">
+        銀髮生活智慧王 ・ 手機、平板、電腦皆可輕鬆遊玩
+    </footer>
+
+    <!-- ==================== JavaScript 遊戲邏輯與 Gemini AI 串接 ==================== -->
+    <script>
+        // Gemini API 設定（執行環境會自動注入 apiKey）
+        const apiKey = "";
+        const GEMINI_MODEL = "gemini-2.5-flash";
+
+        // 遊戲狀態管理
+        let state = {
+            currentTheme: 'market',
+            questions: [],
+            currentIndex: 0,
+            starsEarned: 0,
+            autoTTS: true,
+            isExtraLargeFont: false,
+            isAnsweredCorrectly: false,
+            isGeneratingAI: false,
+            audioUnlocked: false
+        };
+        // 音效合成器（Web Audio API，無需外部音檔，溫和悅耳，並支援手機首次點擊解鎖）
+        let audioCtx = null;
+
+        function ensureAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            state.audioUnlocked = true;
+        }
+
+        // 監聽手機首次觸控，解鎖網頁音效與語音引擎
+        document.addEventListener('touchstart', ensureAudioContext, { once: true, passive: true });
+        document.addEventListener('click', ensureAudioContext, { once: true });
+        
+        function playGentleSound(type) {
+            try {
+                ensureAudioContext();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    // 溫暖上揚的和弦鈴聲 (C5 -> E5 -> G5)
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.12);
+                    osc.frequency.setValueAtTime(783.99, now + 0.24);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+                    osc.start(now);
+                    osc.stop(now + 0.65);
+                } else if (type === 'hint') {
+                    // 溫和鼓勵提示音（柔和單音，不刺耳、無負面感）
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.setValueAtTime(493.88, now + 0.15);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                    osc.start(now);
+                    osc.stop(now + 0.45);
+                } else if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, now);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                }
+            } catch (e) {
+                // 忽略瀏覽器自動播放限制錯誤
+            }
+        }
+
+        // 切換「大 / 特大」字體大小
+        function toggleFontSize() {
+            playGentleSound('click');
+            state.isExtraLargeFont = !state.isExtraLargeFont;
+            const label = document.getElementById('fontSizeLabel');
+            if (state.isExtraLargeFont) {
+                document.documentElement.classList.add('font-xlarge');
+                label.textContent = '字體：特大';
+                if (state.autoTTS) speakText('已切換為特大字體');
+            } else {
+                document.documentElement.classList.remove('font-xlarge');
+                label.textContent = '字體：大';
+                if (state.autoTTS) speakText('已切換為標準大字體');
+            }
+        }
+
+        // 設定喇叭圖示脈衝動畫狀態
+        function setSpeakingVisual(isSpeaking) {
+            document.querySelectorAll('.speaker-icon').forEach(el => {
+                if (isSpeaking) {
+                    el.classList.add('speaking-pulse');
+                } else {
+                    el.classList.remove('speaking-pulse');
+                }
+            });
+        }
+
+        // 語音朗讀功能（Web Speech API - 強化手機相容性與中文語音備援）
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel(); // 清除重疊語音
+                const utterance = new SpeechSynthesisUtterance(text);
+                
+                // 優先尋找台灣國語語音，若手機無 zh-TW 則退回任何中文語音
+                const voices = window.speechSynthesis.getVoices();
+                const zhVoice = voices.find(v => v.lang.includes('zh-TW')) || 
+                                voices.find(v => v.lang.toLowerCase().includes('zh'));
+                if (zhVoice) {
+                    utterance.voice = zhVoice;
+                }
+                utterance.lang = 'zh-TW';
+                utterance.rate = 0.88; // 適合長輩聆聽的舒適語速
+                utterance.pitch = 1.05;
+
+                utterance.onstart = () => setSpeakingVisual(true);
+                utterance.onend = () => setSpeakingVisual(false);
+                utterance.onerror = () => setSpeakingVisual(false);
+
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                setSpeakingVisual(false);
+            }
+        }
+
+        // 預先載入手機系統語音清單
+        if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        function toggleAutoTTS() {
+            state.autoTTS = !state.autoTTS;
+            const icon = document.getElementById('autoTtsIcon');
+            const label = document.getElementById('autoTtsLabel');
+            if (state.autoTTS) {
+                icon.textContent = '🔊';
+                label.textContent = '念題：開';
+                speakText('已開啟自動念題目功能');
+            } else {
+                icon.textContent = '🔇';
+                label.textContent = '念題：關';
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                setSpeakingVisual(false);
+            }
+        }
+
+        function speakCurrentQuestion() {
+            const q = state.questions[state.currentIndex];
+            if (!q) return;
+            const optionsText = q.options.map((opt, idx) => `第${idx + 1}個選項，${opt.text}`).join('。');
+            const fullSpeech = `${q.context} ${q.question}。${optionsText}`;
+            speakText(fullSpeech);
+        }
+
+        // 洗牌工具函式
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // 開始遊戲
+        function startGame(themeKey) {
+            playGentleSound('click');
+            state.currentTheme = themeKey;
+            state.currentIndex = 0;
+            state.starsEarned = 0;
+            state.isAnsweredCorrectly = false;
+
+            // 準備題目
+            if (themeKey === 'mixed') {
+                const all = [
+                    ...BUILTIN_QUESTIONS.market,
+                    ...BUILTIN_QUESTIONS.safety,
+                    ...BUILTIN_QUESTIONS.social
+                ];
+                state.questions = shuffleArray(all).slice(0, 3);
+            } else {
+                state.questions = shuffleArray(BUILTIN_QUESTIONS[themeKey]);
+            }
+
+            // 切換畫面顯示與手機底部操作列
+            document.getElementById('homeScreen').classList.add('hidden');
+            document.getElementById('summaryScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            document.getElementById('mobileBottomBar').classList.remove('hidden');
+            document.getElementById('pageFooter').classList.add('hidden');
+
+            // 設定主題標籤顏色
+            const badge = document.getElementById('currentThemeBadge');
+            badge.textContent = THEME_CONFIG[themeKey].name;
+            badge.style.backgroundColor = THEME_CONFIG[themeKey].color;
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            renderQuestion();
+        }
+
+        // 渲染當前題目
+        function renderQuestion() {
+            const q = state.questions[state.currentIndex];
+            state.isAnsweredCorrectly = false;
+
+            // 更新計數與星星
+            document.getElementById('questionCounter').textContent = `第 ${state.currentIndex + 1} / ${state.questions.length} 題`;
+            document.getElementById('starCountText').textContent = `${state.starsEarned} 顆星`;
+
+            // 填入題目內容
+            document.getElementById('scenarioEmoji').textContent = q.emoji;
+            document.getElementById('scenarioContext').textContent = q.context;
+            document.getElementById('scenarioQuestion').textContent = q.question;
+
+            // 隱藏回饋區與下一題按鈕
+            const feedbackCard = document.getElementById('feedbackCard');
+            feedbackCard.classList.add('hidden');
+            document.getElementById('nextQuestionBtnDesktop').classList.add('hidden');
+            document.getElementById('mobileNextRow').classList.add('hidden');
+
+            // 渲染三個大選項（隨機打亂選項順序）
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+            const shuffledOptions = shuffleArray(q.options);
+
+            const optionLabels = ['A', 'B', 'C'];
+            shuffledOptions.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn senior-btn w-full bg-white hover:bg-[#FFFBEB] border-4 border-[#94A3B8] hover:border-[#F59E0B] rounded-3xl p-4 sm:p-5 text-left flex items-center gap-3.5 sm:gap-5';
+                btn.innerHTML = `
+                    <span class="w-11 h-11 sm:w-13 sm:h-13 rounded-2xl bg-[#E2E8F0] text-[#1E293B] text-xl sm:text-2xl font-black flex items-center justify-center shrink-0">
+                        ${optionLabels[idx]}
+                    </span>
+                    <span class="text-3xl sm:text-5xl shrink-0">${opt.emoji}</span>
+                    <span class="fluid-option font-black text-[#222222] min-w-0 break-words">${opt.text}</span>
+                `;
+                btn.onclick = () => handleOptionSelect(btn, opt);
+                container.appendChild(btn);
+            });
+
+            // 若開啟自動朗讀，稍等 300ms 後念出題目
+            if (state.autoTTS) {
+                setTimeout(() => {
+                    speakCurrentQuestion();
+                }, 300);
+            }
+        }
+
+        // 處理長輩點擊選項
+        function handleOptionSelect(buttonEl, optionObj) {
+            if (state.isAnsweredCorrectly) return;
+
+            const feedbackCard = document.getElementById('feedbackCard');
+            const feedbackEmoji = document.getElementById('feedbackEmoji');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackMessage = document.getElementById('feedbackMessage');
+
+            feedbackCard.classList.remove('hidden');
+
+            if (optionObj.isCorrect) {
+                // 答對邏輯
+                state.isAnsweredCorrectly = true;
+                state.starsEarned += 1;
+                document.getElementById('starCountText').textContent = `${state.starsEarned} 顆星`;
+
+                playGentleSound('correct');
+                launchConfetti();
+
+                // 按鈕外觀變為溫暖綠色確認態
+                buttonEl.classList.remove('bg-white', 'border-[#94A3B8]', 'hover:bg-[#FFFBEB]');
+                buttonEl.classList.add('bg-[#DCFCE7]', 'border-[#16A34A]');
+
+                // 停用其他未選按鈕避免重複點擊
+                document.querySelectorAll('.option-btn').forEach(b => {
+                    if (b !== buttonEl) {
+                        b.classList.add('opacity-50');
+                        b.disabled = true;
+                    }
+                });
+
+                // 回饋卡片設為溫馨綠色
+                feedbackCard.className = 'animate-pop rounded-3xl p-5 sm:p-6 border-4 border-[#16A34A] bg-[#F0FDF4] shadow-md';
+                feedbackEmoji.textContent = '🌟';
+                feedbackTitle.textContent = '太棒了！答對囉！';
+                feedbackTitle.className = 'fluid-h3 font-black text-[#14532D]';
+                feedbackMessage.textContent = optionObj.feedback;
+                feedbackMessage.className = 'fluid-body font-bold text-[#166534]';
+
+                // 顯示桌機與手機底部「下一題」按鈕
+                document.getElementById('nextQuestionBtnDesktop').classList.remove('hidden');
+                document.getElementById('mobileNextRow').classList.remove('hidden');
+
+                const nextLabel = (state.currentIndex < state.questions.length - 1) ? '➡️ 下一題' : '🏆 領取智慧獎狀';
+                document.querySelectorAll('.next-btn-label').forEach(el => el.textContent = nextLabel);
+
+                // 手機版自動平滑捲動至回饋卡片，確保長輩看到讚美訊息
+                setTimeout(() => {
+                    feedbackCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 120);
+
+                if (state.autoTTS) {
+                    speakText(`太棒了！答對囉！${optionObj.feedback}`);
+                }
+            } else {
+                // 答錯時的漸進式溫馨引導（無大叉叉、不扣分）
+                playGentleSound('hint');
+
+                // 按鈕外觀變為柔和米黃提醒態，並稍微淡化提示已試過
+                buttonEl.classList.remove('bg-white', 'border-[#94A3B8]');
+                buttonEl.classList.add('bg-[#FEF3C7]', 'border-[#D97706]', 'opacity-75');
+                buttonEl.disabled = true;
+
+                // 回饋卡片設為柔和琥珀色
+                feedbackCard.className = 'animate-pop rounded-3xl p-5 sm:p-6 border-4 border-[#F59E0B] bg-[#FFFBEB] shadow-md';
+                feedbackEmoji.textContent = '💡';
+                feedbackTitle.textContent = '差一點點喔！再想一下下～';
+                feedbackTitle.className = 'fluid-h3 font-black text-[#92400E]';
+                feedbackMessage.textContent = optionObj.feedback;
+                feedbackMessage.className = 'fluid-body font-bold text-[#78350F]';
+
+                setTimeout(() => {
+                    feedbackCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 120);
+
+                if (state.autoTTS) {
+                    speakText(`差一點點喔！${optionObj.feedback}`);
+                }
+            }
+        }
+
+        // 前往下一題或結算畫面
+        function handleNextStep() {
+            playGentleSound('click');
+            if (state.currentIndex < state.questions.length - 1) {
+                state.currentIndex += 1;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                renderQuestion();
+            } else {
+                showSummaryScreen();
+            }
+        }
+
+        // 顯示過關獎狀畫面
+        function showSummaryScreen() {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            setSpeakingVisual(false);
+            playGentleSound('correct');
+            launchConfetti();
+
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('mobileBottomBar').classList.add('hidden');
+            document.getElementById('summaryScreen').classList.remove('hidden');
+            document.getElementById('pageFooter').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            const starsStr = '⭐'.repeat(Math.max(1, state.starsEarned));
+            document.getElementById('finalStarsDisplay').textContent = `${starsStr}（共 ${state.starsEarned} 顆星）`;
+
+            const praise = `您今天完成了 ${state.questions.length} 個生活情境挑戰，獲得 ${state.starsEarned} 顆智慧之星！您的生活經驗真豐富，頭腦靈光又充滿智慧！`;
+            document.getElementById('summaryPraiseText').textContent = praise;
+
+            if (state.autoTTS) {
+                speakText(`恭喜您完成挑戰！${praise}`);
+            }
+        }
+
+        // 回到主畫面
+        function goHome() {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            setSpeakingVisual(false);
+            playGentleSound('click');
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('summaryScreen').classList.add('hidden');
+            document.getElementById('mobileBottomBar').classList.add('hidden');
+            document.getElementById('homeScreen').classList.remove('hidden');
+            document.getElementById('pageFooter').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 主題設定與色彩對應
+        const THEME_CONFIG = {
+            market: { name: '🥬 菜市場採買趣', color: '#D97706' },
+            safety: { name: '🏠 居家安全小偵探', color: '#2563EB' },
+            social: { name: '🍵 人情往來與節慶', color: '#DB2777' },
+            mixed:  { name: '🎲 綜合生活大挑戰', color: '#16A34A' }
+        };
+
+        // 內建台灣銀髮生活情境題庫
+        const BUILTIN_QUESTIONS = {
+            market: [
+                {
+                    emoji: "🍲",
+                    context: "今天晚上天氣涼涼的，想煮一鍋熱騰騰的「玉米排骨湯」給家人喝。",
+                    question: "請問除了排骨之外，去菜市場還需要買哪一樣食材呢？",
+                    options: [
+                        {
+                            emoji: "🌽",
+                            text: "黃澄澄的甜玉米",
+                            isCorrect: true,
+                            feedback: "答對了！甜玉米跟排骨一起熬湯最清甜好喝，營養又暖胃！"
+                        },
+                        {
+                            emoji: "🍧",
+                            text: "冰涼涼的愛玉凍",
+                            isCorrect: false,
+                            feedback: "愛玉凍留著當飯後甜點很棒喔！不過湯的名字叫「玉米排骨湯」，需要黃黃甜甜、一粒一粒的蔬菜，再選一次看看！"
+                        },
+                        {
+                            emoji: "🍫",
+                            text: "香濃的巧克力餅乾",
+                            isCorrect: false,
+                            feedback: "餅乾適合下午配茶吃～煮熱湯需要新鮮蔬菜，想一想「玉米排骨湯」的主角是什麼呢？再試一次！"
+                        }
+                    ]
+                },
+                {
+                    emoji: "🍳",
+                    context: "早上起床準備做一份營養早餐「番茄炒蛋」。",
+                    question: "家裡已經有雞蛋了，還需要準備哪兩樣材料呢？",
+                    options: [
+                        {
+                            emoji: "🍅",
+                            text: "紅通通的牛番茄和青蔥",
+                            isCorrect: true,
+                            feedback: "太棒了！牛番茄搭配青蔥跟雞蛋一起炒，酸酸甜甜又下飯，顏色也很漂亮！"
+                        },
+                        {
+                            emoji: "🍍",
+                            text: "酸甜的鳳梨和花生",
+                            isCorrect: false,
+                            feedback: "鳳梨跟花生也很美味，不過「番茄炒蛋」需要紅紅圓圓的蔬菜主角喔，再選一次看看！"
+                        },
+                        {
+                            emoji: "🍇",
+                            text: "紫色的葡萄和餅乾",
+                            isCorrect: false,
+                            feedback: "葡萄跟餅乾適合當下午茶點心！炒蛋需要紅通通、多汁的蔬果喔，再點一次試試看！"
+                        }
+                    ]
+                },
+                {
+                    emoji: "🐟",
+                    context: "在傳統市場魚攤買了一條新鮮的鱸魚，打算回家做「清蒸鱸魚」。",
+                    question: "買哪一種辛香料回家搭配，最能去腥味又提鮮呢？",
+                    options: [
+                        {
+                            emoji: "🫚",
+                            text: "老薑和青蔥絲",
+                            isCorrect: true,
+                            feedback: "內行人喔！清蒸魚放上薑片與青蔥絲，淋點熱油和醬油，鮮美無比又不會有魚腥味！"
+                        },
+                        {
+                            emoji: "🍬",
+                            text: "甜甜的方糖和巧克力",
+                            isCorrect: false,
+                            feedback: "糖果留著嘴饞時吃就好～蒸魚需要有點辛香、可以去腥味的材料，再選一次看看！"
+                        },
+                        {
+                            emoji: "🍊",
+                            text: "橘子皮和冰塊",
+                            isCorrect: false,
+                            feedback: "差一點點喔！廚房裡最常用來去魚腥味的是「薑」跟「蔥」，再點選一次吧！"
+                        }
+                    ]
+                }
+            ],
+            safety: [
+                {
+                    emoji: "🫖",
+                    context: "正準備出門去公園散步，突然聽到廚房瓦斯爐上的水壺發出「嗚嗚」水滾聲。",
+                    question: "出門前第一步應該怎麼做最安全呢？",
+                    options: [
+                        {
+                            emoji: "🔥",
+                            text: "先去廚房把瓦斯爐火關掉",
+                            isCorrect: true,
+                            feedback: "非常正確！出門前一定要先確認「關火、關瓦斯」，養成這個好習慣，全家都安心！"
+                        },
+                        {
+                            emoji: "👟",
+                            text: "趕快穿好鞋子直接出門",
+                            isCorrect: false,
+                            feedback: "先別急著出門喔！水還在滾，如果沒關火會有危險，我們先去廚房處理一下，再選一次！"
+                        },
+                        {
+                            emoji: "📺",
+                            text: "把電視聲音開大聲一點",
+                            isCorrect: false,
+                            feedback: "這樣就聽不到水壺在叫囉！為了居家安全，應該先去把火關掉才對，再點選一次看看！"
+                        }
+                    ]
+                },
+                {
+                    emoji: "🌧️",
+                    context: "外面正在下毛毛雨，地上有點濕滑，您準備走到巷口領掛號信。",
+                    question: "出門前穿哪一雙鞋子最能保護自己不滑倒呢？",
+                    options: [
+                        {
+                            emoji: "👟",
+                            text: "鞋底有止滑紋路的包鞋",
+                            isCorrect: true,
+                            feedback: "真聰明！下雨天穿止滑又包覆腳跟的鞋子，走路最穩當，能有效預防跌倒喔！"
+                        },
+                        {
+                            emoji: "🩴",
+                            text: "鞋底已經磨平的舊拖鞋",
+                            isCorrect: false,
+                            feedback: "磨平的拖鞋遇到水容易滑倒喔！選一雙抓地力好、包住腳跟的鞋子會更安全，再試一次！"
+                        },
+                        {
+                            emoji: "🧦",
+                            text: "只穿棉襪不穿鞋子",
+                            isCorrect: false,
+                            feedback: "只穿襪子踩在濕地上不僅會濕掉，還非常容易滑倒呢！選雙有止滑功能的鞋子吧！"
+                        }
+                    ]
+                },
+                {
+                    emoji: "🌙",
+                    context: "半夜睡到一半起來想上廁所，房間裡暗暗的。",
+                    question: "下床走路前，先做哪一個動作最安全呢？",
+                    options: [
+                        {
+                            emoji: "💡",
+                            text: "先打開床頭小夜燈，在床邊坐穩再起身",
+                            isCorrect: true,
+                            feedback: "太棒了！先開燈看清楚路面，在床邊稍微坐一下讓頭不暈再站起來，是最健康的起身方式！"
+                        },
+                        {
+                            emoji: "🏃",
+                            text: "摸黑直接衝進浴室",
+                            isCorrect: false,
+                            feedback: "摸黑走太快容易踢到東西或頭暈喔！記得先打開燈、慢慢起身最安全，再選一次看看！"
+                        },
+                        {
+                            emoji: "🙈",
+                            text: "閉著眼睛憑感覺走",
+                            isCorrect: false,
+                            feedback: "閉著眼睛太危險啦！半夜起床一定要先打開夜燈照亮地板，再試著選一次吧！"
+                        }
+                    ]
+                }
+            ],
+            social: [
+                {
+                    emoji: "🥮",
+                    context: "中秋節快到了，隔壁熱心的陳太太提了一袋剛採收的「老欉文旦」送給您。",
+                    question: "這時候怎麼回應最親切又有禮貌呢？",
+                    options: [
+                        {
+                            emoji: "😊",
+                            text: "笑著道謝，並邀請她有空進來喝杯茶",
+                            isCorrect: true,
+                            feedback: "真是敦親睦鄰的好典範！一句溫暖的謝謝加上熱情招呼，讓鄰里感情變得更好了！"
+                        },
+                        {
+                            emoji: "🚪",
+                            text: "一句話都不說直接把門關起來",
+                            isCorrect: false,
+                            feedback: "鄰居好心送柚子來，直接關門會讓對方嚇一跳喔！用微笑說聲謝謝最溫暖，再選一次！"
+                        },
+                        {
+                            emoji: "😠",
+                            text: "嫌棄柚子看起來太小顆",
+                            isCorrect: false,
+                            feedback: "其實老欉文旦越小顆越香甜呢！收下鄰居的心意時，禮貌道謝最得體喔，再試一次！"
+                        }
+                    ]
+                },
+                {
+                    emoji: "🧧",
+                    context: "過年期間，孫子帶著曾孫回家拜年，開心地對您說：「阿公阿嬤新年快樂！」",
+                    question: "您笑呵呵地拿出紅包時，可以順便祝福孩子什麼呢？",
+                    options: [
+                        {
+                            emoji: "🎉",
+                            text: "「乖孫平安健康、學業進步喔！」",
+                            isCorrect: true,
+                            feedback: "好溫暖的祝福！收到阿公阿嬤的紅包跟吉祥話，孩子們整年都會充滿福氣與快樂！"
+                        },
+                        {
+                            emoji: "😴",
+                            text: "「沒事的話趕快回家睡覺」",
+                            isCorrect: false,
+                            feedback: "難得過年團圓，給孩子一句暖心的吉祥話會更熱鬧開心喔！再選一次看看！"
+                        },
+                        {
+                            emoji: "🌧️",
+                            text: "「外面下雨不要進來客廳」",
+                            isCorrect: false,
+                            feedback: "孩子特地回來拜年，趕快請進來坐並給句新年祝福吧！再點選一次試試看！"
+                        }
+                    ]
+                },
+                {
+                    emoji: "🍵",
+                    context: "下午在社區活動中心泡茶聊天，發現新搬來的張伯伯一個人坐在角落有點害羞。",
+                    question: "怎麼做可以讓張伯伯覺得很溫暖、很快融入大家呢？",
+                    options: [
+                        {
+                            emoji: "👋",
+                            text: "主動打招呼，倒杯熱茶請他一起坐下來聊",
+                            isCorrect: true,
+                            feedback: "您真是位熱心又體貼的好朋友！一杯熱茶跟親切的笑容，最能拉近人與人之間的距離！"
+                        },
+                        {
+                            emoji: "🙈",
+                            text: "假裝沒看到，轉過頭去",
+                            isCorrect: false,
+                            feedback: "新朋友剛來難免會害羞，如果有人主動招呼一定會很開心！再選一次看看吧！"
+                        },
+                        {
+                            emoji: "🤫",
+                            text: "跟旁邊的人在背後指指點點",
+                            isCorrect: false,
+                            feedback: "大家一起在活動中心交朋友最開心了，主動邀請他一起喝茶聊天最棒喔！再試一次！"
+                        }
+                    ]
+                }
+            ]
+        };
+
+        // ==================== Gemini API 動態生成新題目 ====================
+        async function callGeminiForQuestions(count = 1) {
+            const themeName = THEME_CONFIG[state.currentTheme].name;
+            const systemPrompt = `你是一位專為台灣長照機構與高齡長輩設計認知活動的職能治療師。
+請用親切、溫暖、道地的台灣繁體中文（避免艱深詞彙與外來語），設計貼近台灣長輩日常生活的「生活情境選擇題」。
+規則：
+1. 每題包含 1 個適當的大 Emoji、一段簡短溫馨的情境描述（context，約 15-30 字）、一個明確問題（question，約 10-20 字），以及 3 個選項（options）。
+2. 3 個選項中必須剛好有 1 個正確選項（isCorrect: true），2 個不合適選項（isCorrect: false）。
+3. 正確選項的 feedback 要給予熱情讚美並補充一句生活小常識。
+4. 錯誤選項的 feedback 絕對不能批評或說「錯了」，必須用「這個也很不錯喔，不過...」的溫和語氣給出線索提示，引導長輩再選一次。`;
+
+            const userQuery = `請針對「${themeName}」這個主題，全新設計 ${count} 題不重複的台灣銀髮族生活情境題。`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                emoji: { type: "STRING" },
+                                context: { type: "STRING" },
+                                question: { type: "STRING" },
+                                options: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            emoji: { type: "STRING" },
+                                            text: { type: "STRING" },
+                                            isCorrect: { type: "BOOLEAN" },
+                                            feedback: { type: "STRING" }
+                                        },
+                                        required: ["emoji", "text", "isCorrect", "feedback"]
+                                    }
+                                }
+                            },
+                            required: ["emoji", "context", "question", "options"]
+                        }
+                    }
+                }
+            };
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+
+            // 指數退避重試機制
+            const delays = [1000, 2000, 4000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error('API request failed');
+                    const result = await response.json();
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) {
+                        return JSON.parse(text);
+                    }
+                } catch (err) {
+                    if (attempt === delays.length) throw err;
+                    await new Promise(res => setTimeout(res, delays[attempt]));
+                }
+            }
+            return null;
+        }
+
+        // 在答題畫面直接請 AI 出 1 題新題目
+        async function generateNewAiQuestion() {
+            if (state.isGeneratingAI) return;
+            state.isGeneratingAI = true;
+
+            const btnDesktop = document.getElementById('aiGenerateBtnDesktop');
+            const btnMobile = document.getElementById('aiGenerateBtnMobile');
+            btnDesktop.disabled = true;
+            btnMobile.disabled = true;
+            document.querySelectorAll('.ai-gen-label').forEach(el => el.textContent = '⏳ 想題中...');
+            if (state.autoTTS) speakText('AI 正在幫您準備新題目，請稍等一下喔！');
+
+            try {
+                const newQuestions = await callGeminiForQuestions(1);
+                if (newQuestions && newQuestions.length > 0) {
+                    state.questions.push(newQuestions[0]);
+                    state.currentIndex = state.questions.length - 1;
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    renderQuestion();
+                } else {
+                    fallbackLocalNewQuestion();
+                }
+            } catch (e) {
+                fallbackLocalNewQuestion();
+            } finally {
+                state.isGeneratingAI = false;
+                btnDesktop.disabled = false;
+                btnMobile.disabled = false;
+                document.querySelectorAll('.ai-gen-label').forEach(el => el.textContent = 'AI 出新題');
+            }
+        }
+
+        // 在獎狀畫面請 AI 再出 3 題全新挑戰
+        async function continueWithAiRound() {
+            if (state.isGeneratingAI) return;
+            state.isGeneratingAI = true;
+
+            const btn = document.getElementById('aiContinueRoundBtn');
+            const btnText = document.getElementById('aiContinueText');
+            btn.disabled = true;
+            btnText.textContent = '⏳ AI 正在出 3 題新題目...';
+            if (state.autoTTS) speakText('AI 正在幫您準備三題新挑戰，請稍等一下！');
+
+            try {
+                const newQuestions = await callGeminiForQuestions(3);
+                if (newQuestions && newQuestions.length > 0) {
+                    state.questions = newQuestions;
+                    state.currentIndex = 0;
+                    state.starsEarned = 0;
+                    document.getElementById('summaryScreen').classList.add('hidden');
+                    document.getElementById('pageFooter').classList.add('hidden');
+                    document.getElementById('gameScreen').classList.remove('hidden');
+                    document.getElementById('mobileBottomBar').classList.remove('hidden');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    renderQuestion();
+                } else {
+                    startGame(state.currentTheme);
+                }
+            } catch (e) {
+                startGame(state.currentTheme);
+            } finally {
+                state.isGeneratingAI = false;
+                btn.disabled = false;
+                btnText.textContent = '請 AI 再出 3 題新挑戰';
+            }
+        }
+
+        // 離線或 API 異常時的本地備援換題
+        function fallbackLocalNewQuestion() {
+            const all = [
+                ...BUILTIN_QUESTIONS.market,
+                ...BUILTIN_QUESTIONS.safety,
+                ...BUILTIN_QUESTIONS.social
+            ];
+            const randomQ = all[Math.floor(Math.random() * all.length)];
+            state.questions.push(randomQ);
+            state.currentIndex = state.questions.length - 1;
+            renderQuestion();
+        }
+
+        // 慶祝彩帶效果
+        function launchConfetti() {
+            const colors = ['#F59E0B', '#10B981', '#3B82F6', '#EC4899', '#8B5CF6'];
+            for (let i = 0; i < 28; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = Math.random() * 100 + 'vw';
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDuration = (Math.random() * 1.5 + 1.8) + 's';
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 3500);
+            }
+        }
+    </script>
+</body>
+</html>
